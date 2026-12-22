@@ -18,12 +18,14 @@ const layers = ['back', 'art', 'pan'] as const;
   <div class="sheet-art live" data-live>
     {layers.map((layer) => <pre class={layer} data-layer={layer} aria-hidden="true" />)}
   </div>
-  <p class="muted status" data-status></p>
-  <p class="muted sources">
-    Sources: <a href="https://bmrs.elexon.co.uk/">Elexon BMRS</a> ·{' '}
-    <a href="https://www.solar.sheffield.ac.uk/pvlive/">Sheffield Solar PV_Live</a> ·{' '}
-    <a href="https://carbonintensity.org.uk/">NESO Carbon Intensity</a>
-  </p>
+  <div class="muted caption">
+    <p>
+      Sources: <a href="https://bmrs.elexon.co.uk/">Elexon BMRS</a> ·{' '}
+      <a href="https://www.solar.sheffield.ac.uk/pvlive/">Sheffield Solar PV_Live</a> ·{' '}
+      <a href="https://carbonintensity.org.uk/">NESO Carbon Intensity</a>
+    </p>
+    <p class="status" data-status></p>
+  </div>
 </div>
 
 <script>
@@ -59,7 +61,17 @@ const layers = ['back', 'art', 'pan'] as const;
     .is-live pre { font-size: 12px; }
   }
   /* Not uppercased: that would turn gCO₂/kWh into the wrong unit. */
-  .status, .sources { padding-inline: var(--gutter); text-align: right; font: 400 var(--text-label) / 1.6 var(--font-mono); }
-  .status { min-height: 1.6em; margin-top: 0.75rem; }
-  .sources { margin-bottom: 1rem; }
+  .caption {
+    display: flex;
+    flex-direction: column;
+    margin-block: 0.75rem 1rem;
+    padding-inline: var(--gutter);
+    font: 400 var(--text-label) / 1.6 var(--font-mono);
+  }
+  /* The height is held before data arrives, so nothing shifts. */
+  .status { order: -1; min-height: 1.6em; }
+  @media (min-width: 48rem) {
+    .caption { flex-direction: row; justify-content: space-between; align-items: baseline; gap: var(--gap); }
+    .status { order: 0; }
+  }
 </style>
