@@ -28,6 +28,14 @@ export function lastPeriod(now: Date) {
   return { start, date, settlementPeriod };
 }
 
+/**
+ * Whether a reading is recent enough to call live. The CDN can serve a copy up
+ * to a day old after a quiet spell.
+ */
+export function isLive(asOf: string, now: number): boolean {
+  return now - Date.parse(asOf) < 4 * HALF_HOUR_MS;
+}
+
 /** "15:00–15:30" in UK time. */
 export function periodLabel(asOf: string): string {
   const start = Date.parse(asOf);

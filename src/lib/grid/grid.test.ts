@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { curtailment, type Segment } from './curtailment';
-import { lastPeriod, periodLabel } from './period';
+import { isLive, lastPeriod, periodLabel } from './period';
 import { gridResponse } from './respond';
 
 const fixture = (name: string) =>
@@ -133,5 +133,13 @@ describe('settlement periods', () => {
 
   it('labels a period in UK time', () => {
     expect(periodLabel('2026-07-01T14:00:00Z')).toBe('15:00–15:30');
+  });
+});
+
+describe('isLive', () => {
+  it('stops calling a reading live after two hours', () => {
+    const asOf = '2026-12-22T15:30:00Z';
+    expect(isLive(asOf, Date.parse('2026-12-22T17:00:00Z'))).toBe(true);
+    expect(isLive(asOf, Date.parse('2026-12-22T17:30:00Z'))).toBe(false);
   });
 });

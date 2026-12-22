@@ -1,4 +1,4 @@
-import { periodLabel } from '../lib/grid/period';
+import { isLive, periodLabel } from '../lib/grid/period';
 import type { GridData } from '../lib/grid/types';
 import { gigawatts, ofCapacity, scene } from '../lib/scene';
 
@@ -38,6 +38,9 @@ function update() {
   }
 }
 
+const dayLabel = (asOf: string) =>
+  new Date(asOf).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
+
 function describe({ asOf, wind, solar, carbon }: GridData) {
   const period = periodLabel(asOf);
   const say = (mw: number | null, capacityMw?: number | null) => {
@@ -49,8 +52,8 @@ function describe({ asOf, wind, solar, carbon }: GridData) {
     `GB grid, ${period.replace('–', ' to ')}: wind ${say(wind.mw, wind.capacityMw)}, curtailed ${say(wind.curtailedMw)}; ` +
     `solar ${say(solar.mw, solar.capacityMw)}. Solar figures can lag by half an hour.`;
   hero.querySelector('[data-status]')!.textContent = [
-    'GB grid',
-    period,
+    // An older copy gets its date instead, so it cannot pass for current.
+    ...(isLive(asOf, Date.now()) ? ['Live GB grid', period] : ['GB grid', dayLabel(asOf), period]),
     carbon.gPerKwh == null ? '' : `${carbon.gPerKwh} gCO₂/kWh`,
   ]
     .filter(Boolean)
