@@ -1,0 +1,137 @@
+import { readFileSync } from 'node:fs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { curtailment, type Segment } from './curtailment';
+import { lastPeriod, periodLabel } from './period';
+import { gridResponse } from './respond';
+
+const fixture = (name: string) =>
+  readFileSync(new URL(`../../../test/fixtures/${name}.json`, import.meta.url), 'utf8');
+
+// The fixtures were recorded just after the 15:30 period ended.
+const NOW = new Date('2026-12-22T16:02:00Z');
+
+const ROUTES: [string, string][] = [
+  ['FUELINST', 'elexon-fuelinst'],
+  ['balancing/physical', 'elexon-pn'],
+  ['balancing/acceptances', 'elexon-boalf'],
+  ['pvlive', 'pvlive'],
+  ['carbonintensity', 'carbon-intensity'],
+];
+
+const fakeFetch = (...down: string[]) =>
+  (async (input: string | URL | Request) => {
+    const url = String(input);
+    const [key, name] = ROUTES.find(([k]) => url.includes(k))!;
+    return down.includes(key) ? new Response('down', { status: 502 }) : new Response(fixture(name));
+  }) as typeof fetch;
+
+beforeEach(() => {
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+describe('/api/grid', () => {
+  it('reads every recorded source and caches for half an hour', async () => {
+    const res = await gridResponse(fakeFetch(), NOW);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Vercel-CDN-Cache-Control')).toBe(
+      's-maxage=1800, stale-while-revalidate=86400, stale-if-error=86400',
+    );
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=300');
+    expect(await res.json()).toMatchObject({
+      asOf: '2026-12-22T15:30:00Z',
+      period: { date: '2026-12-22', settlementPeriod: 32 },
+      wind: { mw: 7074, capacityMw: 30267, curtailedMw: 1319 },
+      solar: { mw: 403, capacityMw: 23541 },
+      carbon: { gPerKwh: 193 },
+      stale: false,
+    });
+  });
+
+  it('nulls only what failed and caches for five minutes', async () => {
+    const res = await gridResponse(fakeFetch('pvlive'), NOW);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Vercel-CDN-Cache-Control')).toBe(
+      's-maxage=300, stale-while-revalidate=86400, stale-if-error=86400',
+    );
+    expect(await res.json()).toMatchObject({
+      wind: { mw: 7074, curtailedMw: 1319 },
+      solar: { mw: null, capacityMw: null },
+      stale: true,
+    });
+  });
+
+  it('keeps wind output when only the acceptances fail', async () => {
+    const body = await (await gridResponse(fakeFetch('balancing/acceptances'), NOW)).json();
+    expect(body.wind).toMatchObject({ mw: 7074, curtailedMw: null });
+  });
+
+  it('returns an uncached 503 when everything fails', async () => {
+    const res = await gridResponse(fakeFetch(...ROUTES.map(([key]) => key)), NOW);
+    expect(res.status).toBe(503);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('Vercel-CDN-Cache-Control')).toBeNull();
+  });
+});
+
+describe('curtailment', () => {
+  const start = new Date('2026-01-01T00:00:00Z');
+  const row = (bmUnit: string, level: number, extra: Partial<Segment> = {}): Segment => ({
+    bmUnit,
+    timeFrom: '2026-01-01T00:00:00Z',
+    timeTo: '2026-01-01T00:30:00Z',
+    levelFrom: level,
+    levelTo: level,
+    ...extra,
+  });
+  const wind = new Set(['A', 'B']);
+
+  it('sums plan minus accepted level across wind units only', () => {
+    const result = curtailment(
+      [row('A', 100), row('B', 50), row('GAS', 500)],
+      [row('A', 40, { acceptanceNumber: 1 }), row('B', 0, { acceptanceNumber: 1 }), row('GAS', 0, { acceptanceNumber: 1 })],
+      wind,
+      start,
+    );
+    expect(result).toEqual({ mw: 110, units: { A: 60, B: 50 } });
+  });
+
+  it('lets the latest acceptance win, for the time it covers', () => {
+    const result = curtailment(
+      [row('A', 100)],
+      [
+        row('A', 0, { acceptanceNumber: 1 }),
+        row('A', 100, { acceptanceNumber: 2, timeFrom: '2026-01-01T00:15:00Z' }),
+      ],
+      wind,
+      start,
+    );
+    expect(result.mw).toBe(50);
+  });
+
+  it('never lets one unit above its plan offset another', () => {
+    const result = curtailment(
+      [row('A', 100), row('B', 10)],
+      [row('A', 40, { acceptanceNumber: 1 }), row('B', 200, { acceptanceNumber: 1 })],
+      wind,
+      start,
+    );
+    expect(result.mw).toBe(60);
+  });
+});
+
+describe('settlement periods', () => {
+  it.each([
+    ['2026-12-22T16:02:00Z', '2026-12-22', 32],
+    ['2026-01-01T00:10:00Z', '2025-12-31', 48],
+    ['2026-07-01T00:10:00Z', '2026-07-01', 2],
+    ['2026-03-29T23:10:00Z', '2026-03-29', 46],
+    ['2026-10-26T00:10:00Z', '2026-10-25', 50],
+  ])('%s is in %s period %i', (now, date, settlementPeriod) => {
+    expect(lastPeriod(new Date(now))).toMatchObject({ date, settlementPeriod });
+  });
+
+  it('labels a period in UK time', () => {
+    expect(periodLabel('2026-07-01T14:00:00Z')).toBe('15:00–15:30');
+  });
+});

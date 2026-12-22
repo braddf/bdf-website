@@ -1,15 +1,15 @@
 ---
+import Hero from '../components/Hero.astro';
 import Page from '../layouts/Page.astro';
 import { SITE } from '../lib/site';
 
 const line = 'Product-focused full-stack engineer, building the platforms behind the energy transition.';
 ---
 <Page title={SITE.name} description={line} sheet="00">
-  <div class="grid page-head">
-    <div class="stack intro">
+  <div class="grid page-head intro">
+    <div class="stack text">
       <p class="label muted">Fig. 00 · Bristol, UK</p>
-      <h1>{SITE.name}</h1>
-      <p class="line">{line}</p>
+      <h1>{line}</h1>
       <ul class="label links">
         <li><a href="/cv">CV</a></li>
         <li><a href={`mailto:${SITE.email}`}>Email</a></li>
@@ -18,11 +18,15 @@ const line = 'Product-focused full-stack engineer, building the platforms behind
       </ul>
     </div>
   </div>
-  <!-- ASCII landscape hero goes here -->
+  <Hero />
 </Page>
 
 <style>
-  @media (min-width: 48rem) { .intro { grid-column: 1 / 9; } }
-  .line { font-size: 1.375rem; line-height: 1.45; }
-  .links { display: flex; flex-wrap: wrap; gap: var(--gap); padding: 0; list-style: none; }
+  .intro { padding-bottom: 0; }
+  h1 { font-size: clamp(2rem, 0.9rem + 3.9vw, 4rem); line-height: 1.08; }
+  .text { position: relative; z-index: 1; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--gap); width: fit-content; padding: 0; list-style: none; background: var(--ground); }
+  @media (min-width: 48rem) { .text { grid-column: 1 / 10; max-width: 46rem; } }
+  /* The empty sky above the hills runs up behind the headline. */
+  @media (min-width: 75rem) { .intro { margin-bottom: -7rem; } }
 </style>

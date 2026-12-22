@@ -1,6 +1,6 @@
 # bradfulford.co.uk
 
-My personal site. Astro, static output, no client JavaScript.
+My personal site. Astro, static pages, one on-demand endpoint.
 
 ## Run it
 
@@ -8,7 +8,64 @@ Needs Node 24 (see `.tool-versions`) and pnpm.
 
 ```sh
 pnpm install
-pnpm dev      # local server
+pnpm dev      # local server, including /api/grid
 pnpm test
-pnpm build    # type check, then build to dist/
+pnpm build    # type check, then build
 ```
+
+## Update the CV
+
+Export the Doc as Markdown, replace `src/content/cv.md` and rebuild. The parser
+fails the build on anything it does not recognise.
+
+## Deploys
+
+Vercel, connected to this repository. Pushing `main` deploys production; other
+branches get preview URLs.
+
+## Grid data
+
+The home page draws the GB grid from `/api/grid`.
+
+| Figure | Source |
+|---|---|
+| Wind output | Elexon BMRS, `FUELINST`: mean of the five-minute readings |
+| Curtailment | Elexon BMRS, physical notifications (PN) and bid-offer acceptances (BOALF) |
+| Solar output and capacity | [Sheffield Solar PV_Live](https://www.solar.sheffield.ac.uk/pvlive/) |
+| Carbon intensity | [NESO Carbon Intensity API](https://carbonintensity.org.uk/) |
+
+None needs a key. Contains BMRS data © Elexon Limited copyright and database right 2026.
+
+Figures are for the last completed half hour. PV_Live publishes later, so solar
+can be one half hour behind. Wind means grid-connected wind farms only: smaller
+ones on local networks are in neither the output nor the capacity
+(30,267 MW, registered capacity of those BM units, 2026-12-22).
+
+### Curtailment is an estimate
+
+For each wind unit, minute by minute: the unit's own plan (PN) minus the level
+of the latest bid acceptance, where positive, averaged over the half hour. It
+lives in `src/lib/grid/curtailment.ts`, and each run logs the per-unit figures.
+
+Limits:
+
+- It trusts the PN. A unit that over-declares looks more curtailed than it was.
+- It counts every accepted bid, whatever the reason for it.
+- It misses embedded wind and any turndown arranged outside the Balancing Mechanism.
+- The unit list is a snapshot. Refresh it with `node scripts/update-wind-units.mjs`.
+
+Idle turbines on the drawing are curtailed ÷ (output + curtailed), in tenths.
+
+### Caching
+
+There is no scheduled job. Vercel's CDN caches the response, so the function
+runs only while people are visiting.
+
+| Result | CDN |
+|---|---|
+| All sources answer | fresh for 30 minutes |
+| Some fail (`null` fields, `stale: true`) | fresh for 5 minutes |
+| All fail | 503, not cached |
+
+A stale copy can be served for a day while revalidating or if the function
+errors. Browsers keep a response for 5 minutes.

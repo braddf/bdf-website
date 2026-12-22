@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { idleTurbines, scene } from './scene';
+
+const solar = (share: number) => ({ mw: share * 20_000, capacityMw: 20_000 });
+const wind = (mw: number | null, curtailedMw: number | null) => ({ mw, curtailedMw, capacityMw: 30_000 });
+const desktop = (options: Partial<Parameters<typeof scene>[3]> = {}, frame = 0) =>
+  scene(180, 34, frame, { mobile: false, ...options });
+
+describe.each([
+  ['desktop', 180, 34, false],
+  ['mobile', 64, 46, true],
+])('%s scene', (_, cols, rows, mobile) => {
+  const draw = (share: number) => scene(cols, rows, 0, { solar: solar(share), mobile });
+
+  it('lights none, half and all of the panels', () => {
+    const { panels } = draw(0);
+    expect(panels).toBeGreaterThan(5);
+    expect(draw(0).lit).toBe(0);
+    expect(draw(0.5).lit).toBe(Math.round(panels / 2));
+    expect(draw(1).lit).toBe(panels);
+    expect(draw(0).pan).not.toContain('#');
+    expect(draw(1).pan).toContain('#');
+  });
+
+  it('has the requested size and ends in two rows of ground', () => {
+    const lines = draw(0).art.split('\n');
+    expect(lines).toHaveLength(rows);
+    expect(lines.every((line) => line.length === cols)).toBe(true);
+    expect(lines.slice(-2)).toEqual(['#'.repeat(cols), '#'.repeat(cols)]);
+  });
+});
+
+describe('turbines', () => {
+  it('idles by curtailed share of possible output, and at least one', () => {
+    expect(idleTurbines(wind(7074, 1319))).toBe(2);
+    expect(idleTurbines(wind(20_000, 1))).toBe(1);
+    expect(idleTurbines(wind(20_000, 0))).toBe(0);
+    expect(idleTurbines(wind(null, 500))).toBeNull();
+    expect(desktop({ wind: wind(7074, 1319) }).art).toContain('2/10 idle');
+  });
+
+  it('stays still without wind data and turns with it', () => {
+    expect(desktop({}, 7).art).toBe(desktop().art);
+    const data = { wind: wind(15_000, 0) };
+    expect(desktop(data, 7).art).not.toBe(desktop(data).art);
+  });
+});
+
+describe('missing data', () => {
+  it('labels only the missing figure with a dash', () => {
+    const { art, lit } = desktop({ wind: wind(7000, null), solar: solar(0.5) });
+    expect(art).toContain('WIND       7.0 GW');
+    expect(art).toContain('CURTAILED  —');
+    expect(art).toContain('SOLAR  10.0 GW');
+    expect(lit).toBeGreaterThan(0);
+  });
+
+  it('draws the same thing for the same input', () => {
+    const data = { wind: wind(9000, 800), solar: solar(0.3) };
+    expect(desktop(data, 12)).toEqual(desktop(data, 12));
+  });
+});

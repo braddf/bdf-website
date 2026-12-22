@@ -1,0 +1,58 @@
+---
+import { scene } from '../lib/scene';
+
+// Drawn at build time with no data: what shows without JavaScript.
+const sheets = [
+  { name: 'wide', drawing: scene(180, 34, 0, { mobile: false }) },
+  { name: 'narrow', drawing: scene(64, 46, 0, { mobile: true }) },
+];
+const layers = ['back', 'art', 'pan'] as const;
+---
+<div class="hero" data-hero>
+  <p class="visually-hidden" data-summary>A drawing of wind turbines and a solar field.</p>
+  {sheets.map(({ name, drawing }) => (
+    <div class:list={['sheet-art', name]} data-build={name}>
+      {layers.map((layer) => <pre class={layer} data-layer={layer} aria-hidden="true">{drawing[layer]}</pre>)}
+    </div>
+  ))}
+  <div class="sheet-art live" data-live>
+    {layers.map((layer) => <pre class={layer} data-layer={layer} aria-hidden="true" />)}
+  </div>
+  <p class="muted status" data-status></p>
+</div>
+
+<script>
+  import '../scripts/hero';
+</script>
+
+<style>
+  .hero { container-type: inline-size; overflow: hidden; margin-top: 2rem; }
+  .sheet-art { display: grid; height: calc(46 * 11px); }
+  pre {
+    grid-area: 1 / 1;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: min(10px, 100cqw / 38.4);
+    line-height: 11px;
+    font-variant-ligatures: none;
+    user-select: none;
+  }
+  .back { color: var(--hair); }
+  .art { color: var(--graphite); }
+  .pan { color: var(--ink); }
+  .wide, .live, .is-live [data-build] { display: none; }
+  .is-live .live { display: grid; }
+  .is-live pre { font-size: 10px; }
+  @media (min-width: 48rem) {
+    .hero { margin-top: 0; }
+    .sheet-art { height: calc(34 * 13px); }
+    .wide { display: grid; }
+    .narrow { display: none; }
+    /* Without JavaScript the 180-column drawing shrinks to fit. */
+    pre { font-size: min(12px, 100cqw / 108); line-height: 13px; }
+    .is-live pre { font-size: 12px; }
+  }
+  /* Not uppercased: that would turn gCO₂/kWh into the wrong unit. */
+  .status { min-height: 1.6em; margin-top: 0.75rem; padding-inline: var(--gutter); text-align: right; font: 400 var(--text-label) / 1.6 var(--font-mono); }
+</style>
