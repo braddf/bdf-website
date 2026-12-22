@@ -53,6 +53,13 @@ function idleLabel(wind: GridData['wind'] | undefined, idle: number): string {
 export const gigawatts = (mw: number | null | undefined) =>
   mw == null ? '—' : `${(mw / 1000).toFixed(1)} GW`;
 
+/** Output as a percentage of installed capacity, or null if either is unknown. */
+export function ofCapacity(mw: number | null | undefined, capacityMw: number | null | undefined): string | null {
+  if (mw == null || !capacityMw) return null;
+  const percent = (mw / capacityMw) * 100;
+  return percent > 0 && percent < 0.5 ? '<1%' : `${Math.round(percent)}%`;
+}
+
 export function scene(cols: number, rows: number, frame: number, { wind, solar, mobile }: SceneOptions): Scene {
   const k = cols / (mobile ? 64 : 180);
   const column = (x: number) => Math.round(x * k);
@@ -168,12 +175,16 @@ export function scene(cols: number, rows: number, frame: number, { wind, solar, 
     for (let row = y; row <= bottom; row++) for (let i = x; i < x + w + 2; i++) put(pan, row, i, ' ');
   };
   const share = idle === null ? '' : ` · ${idleLabel(wind, idle)}`;
+  const yieldOf = (mw?: number | null, capacityMw?: number | null) => {
+    const percent = ofCapacity(mw, capacityMw);
+    return percent === null ? '' : ` · ${percent} of capacity`;
+  };
   label(mobile ? 1 : 124, mobile ? 37 : 27, [
-    `WIND       ${gigawatts(wind?.mw)}`,
+    `WIND       ${gigawatts(wind?.mw)}${yieldOf(wind?.mw, wind?.capacityMw)}`,
     `CURTAILED  ${gigawatts(wind?.curtailedMw)}${share}`,
   ]);
   label(mobile ? 1 : 22, mobile ? 41 : 28, [
-    `${mobile ? 'SOLAR      ' : 'SOLAR  '}${gigawatts(solar?.mw)}`,
+    `${mobile ? 'SOLAR      ' : 'SOLAR  '}${gigawatts(solar?.mw)}${yieldOf(solar?.mw, solar?.capacityMw)}`,
   ]);
 
   // Far turbines sit behind everything on the main layer except sky dots.

@@ -51,10 +51,14 @@ describe('turbines', () => {
 describe('missing data', () => {
   it('labels only the missing figure with a dash', () => {
     const { art, lit } = desktop({ wind: wind(7000, null), solar: solar(0.5) });
-    expect(art).toContain('WIND       7.0 GW');
     expect(art).toContain('CURTAILED  —');
-    expect(art).toContain('SOLAR  10.0 GW');
+    expect(art).toContain('SOLAR  10.0 GW · 50% of capacity');
+    expect(art).toContain('WIND       7.0 GW · 23% of capacity');
     expect(lit).toBeGreaterThan(0);
+  });
+
+  it('does not round a trickle of output down to nothing', () => {
+    expect(desktop({ solar: solar(0.001) }).art).toContain('<1% of capacity');
   });
 
   it('draws the same thing for the same input', () => {

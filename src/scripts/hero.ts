@@ -1,6 +1,6 @@
 import { periodLabel } from '../lib/grid/period';
 import type { GridData } from '../lib/grid/types';
-import { gigawatts, scene } from '../lib/scene';
+import { gigawatts, ofCapacity, scene } from '../lib/scene';
 
 const FRAME_MS = 90;
 
@@ -40,10 +40,14 @@ function update() {
 
 function describe({ asOf, wind, solar, carbon }: GridData) {
   const period = periodLabel(asOf);
-  const say = (mw: number | null) => (mw == null ? 'unavailable' : gigawatts(mw));
+  const say = (mw: number | null, capacityMw?: number | null) => {
+    if (mw == null) return 'unavailable';
+    const percent = ofCapacity(mw, capacityMw);
+    return percent === null ? gigawatts(mw) : `${gigawatts(mw)} (${percent} of capacity)`;
+  };
   hero.querySelector('[data-summary]')!.textContent =
-    `GB grid, ${period.replace('–', ' to ')}: wind ${say(wind.mw)}, curtailed ${say(wind.curtailedMw)}; ` +
-    `solar ${say(solar.mw)}. Solar figures can lag by half an hour.`;
+    `GB grid, ${period.replace('–', ' to ')}: wind ${say(wind.mw, wind.capacityMw)}, curtailed ${say(wind.curtailedMw)}; ` +
+    `solar ${say(solar.mw, solar.capacityMw)}. Solar figures can lag by half an hour.`;
   hero.querySelector('[data-status]')!.textContent = [
     'GB grid',
     period,
