@@ -1,0 +1,72 @@
+---
+import Job from '../components/Job.astro';
+import LabelGrid from '../components/LabelGrid.astro';
+import Project from '../components/Project.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import source from '../content/cv.md?raw';
+import Page from '../layouts/Page.astro';
+import { parseCv } from '../lib/cv';
+import { SITE } from '../lib/site';
+
+const cv = parseCv(source);
+const plain = (html: string) => html.replace(/<[^>]+>/g, '');
+---
+<Page title="CV" project={`${cv.name} — CV`} description={`CV of ${cv.name}, ${plain(cv.role)}.`} sheet="01" framed>
+  <div class="grid top">
+    <div class="who">
+      <p class="label muted">Sheet 01 · Curriculum vitae</p>
+      <h1>{cv.name}</h1>
+      <p class="role" set:html={cv.role} />
+    </div>
+    <div class="contact">
+      <ul>{cv.contact.map((item) => <li set:html={item} />)}</ul>
+      <p class="download"><a href={SITE.pdf} download>Download CV (PDF, A4) ↓</a></p>
+    </div>
+  </div>
+
+  <div class="grid part">
+    <p class="body summary" set:html={cv.summary} />
+  </div>
+
+  {cv.sections.map((section, i) => (
+    <section class="grid part">
+      <div class="heading"><SectionHeading number={i + 1} title={section.title} /></div>
+      <div class="body">
+        {section.kind === 'jobs' && section.jobs.map((job) => <Job job={job} />)}
+        {section.kind === 'projects' && section.projects.map((project) => <Project project={project} />)}
+        {section.kind === 'labels' && <LabelGrid rows={section.rows} />}
+        {section.kind === 'text' && section.blocks.map((block) =>
+          block.type === 'p'
+            ? <p set:html={block.html} />
+            : <ul class="rows">{block.items.map((item) => <li set:html={item} />)}</ul>,
+        )}
+      </div>
+    </section>
+  ))}
+</Page>
+
+<style>
+  .body > .rows li:last-child { border-bottom: 0; }
+  .top { padding-block: 2.5rem; row-gap: 1.5rem; align-items: end; }
+  .who h1 { margin-block: 0.5rem 0.75rem; }
+  .role { font-size: 1.25rem; line-height: 1.45; }
+  .contact { font: 400 0.8125rem / 1.9 var(--font-mono); color: var(--graphite); }
+  .contact ul { padding: 0; list-style: none; }
+  .download { margin-top: 0.5rem; color: var(--ink); font-weight: 500; }
+  .part { padding-block: 2.5rem; border-top: 1px solid var(--hair); }
+
+  @media (min-width: 48rem) {
+    .who { grid-column: 1 / 8; }
+    .contact { grid-column: 9 / -1; text-align: right; }
+    .heading { grid-column: 1 / 4; }
+    .body { grid-column: 4 / -1; }
+    .summary { max-width: 40rem; }
+  }
+
+  @media print {
+    .top, .part { display: block; padding-block: 1.25rem; }
+    .heading { grid-column: 1 / -1; break-after: avoid; }
+    .body { grid-column: 1 / -1; }
+    .download { display: none; }
+  }
+</style>

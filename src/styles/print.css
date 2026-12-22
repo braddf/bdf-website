@@ -1,0 +1,22 @@
+@media print {
+  @page { margin: 14mm; }
+  :root {
+    color-scheme: light;
+    --ground: #fff;
+    --ink: #1b1b1a;
+    --graphite: #55534e;
+    --hair: #bdb9af;
+    --fill: #fff;
+    --text-body: 10pt;
+    --gutter: 0px;
+  }
+  body { display: block; }
+  body > header, .skip { display: none; }
+  .sheet { border: 0; margin: 0; width: auto; }
+  a { text-decoration: none; }
+  h2, h3, article > header, article > header + p { break-after: avoid; }
+  li, dl > div, footer, article:not(:has(.rows)) { break-inside: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  h2 { break-inside: avoid; }
+  .rows li { padding-block: 0.5rem; }
+}

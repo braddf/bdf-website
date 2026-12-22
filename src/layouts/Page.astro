@@ -8,6 +8,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import '../styles/print.css';
 import Nav from '../components/Nav.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { revision } from '../lib/rev';
@@ -18,8 +19,11 @@ interface Props {
   description: string;
   sheet: string;
   noindex?: boolean;
+  project?: string;
+  framed?: boolean;
 }
-const { title, description, sheet, noindex = false } = Astro.props;
+const { title, description, sheet, noindex = false, framed = false } = Astro.props;
+const project = Astro.props.project ?? `${SITE.name} — ${title === SITE.name ? 'Home' : title}`;
 const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const hidden = noindex || isDraft(Astro.url.pathname);
@@ -31,6 +35,7 @@ const built = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'nu
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="description" content={description} />
     {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={fullTitle} />
@@ -41,12 +46,14 @@ const built = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'nu
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <Nav />
+    <div class:list={['page', { sheet: framed }]}>
     <main id="main"><slot /></main>
     <TitleBlock cells={[
-      { key: 'Project', value: `${SITE.name} — ${title === SITE.name ? 'Home' : title}` },
+      { key: 'Project', value: project },
       { key: 'Sheet', value: sheet },
       { key: 'Rev', value: revision() },
       { key: 'Date', value: built },
     ]} />
+    </div>
   </body>
 </html>

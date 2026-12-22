@@ -1,19 +1,20 @@
 ---
-interface Props { rows: { label: string; text: string }[]; }
+interface Props { rows: { label: string; html: string }[]; }
 const { rows } = Astro.props;
 ---
 <dl>
   {rows.map((row) => (
     <div>
-      <dt>{row.label}</dt>
-      <dd>{row.text}</dd>
+      <dt set:html={row.label} />
+      <dd set:html={row.html} />
     </div>
   ))}
 </dl>
 
 <style>
-  div { padding-block: 0.75rem; border-top: 1px solid var(--hair); }
-  div:last-child { border-bottom: 1px solid var(--hair); }
+  div { padding-block: 0.75rem; }
+  div:first-child { padding-top: 0; }
+  div + div { border-top: 1px solid var(--hair); }
   dt { font: 400 0.8125rem / 1.9 var(--font-mono); color: var(--graphite); }
   @media (min-width: 48rem) {
     div { display: grid; grid-template-columns: 170px 1fr; gap: var(--gap); }

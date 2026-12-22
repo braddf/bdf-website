@@ -1,0 +1,26 @@
+---
+import type { Project } from '../lib/cv';
+
+interface Props { project: Project; }
+const { project } = Astro.props;
+---
+<article>
+  <header>
+    <h3 set:html={project.name} />
+    {project.tech && <p class="tech" set:html={project.tech} />}
+  </header>
+  {project.note && <p class="note" set:html={project.note} />}
+  <p class="body" set:html={project.body} />
+</article>
+
+<style>
+  article { padding-block: 1rem; }
+  article:first-child { padding-top: 0; }
+  article + article { border-top: 1px solid var(--hair); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--gap); }
+  h3 { font-size: 1.125rem; font-weight: 600; }
+  .tech, .note { font: 400 0.75rem / 1.7 var(--font-mono); color: var(--graphite); }
+  .tech { margin-left: auto; text-align: right; }
+  .body { margin-top: 0.5rem; }
+  .note::first-letter, .body::first-letter { text-transform: uppercase; }
+</style>

@@ -1,0 +1,35 @@
+---
+import type { Job } from '../lib/cv';
+
+interface Props { job: Job; }
+const { job } = Astro.props;
+---
+<article>
+  <header>
+    <h3>
+      <span set:html={job.company} />{' '}
+      <span class="role">— <span set:html={job.role} /></span>
+    </h3>
+    <p class="label dates">
+      {job.dates.map((d, i) => (
+        <Fragment>{i > 0 && ' – '}{d.datetime ? <time datetime={d.datetime}>{d.text}</time> : d.text}</Fragment>
+      ))}
+    </p>
+  </header>
+  {job.note && <p class="note" set:html={job.note} />}
+  {job.body.map((block) =>
+    block.type === 'p'
+      ? <p class="text" set:html={block.html} />
+      : <ul class="rows">{block.items.map((item) => <li set:html={item} />)}</ul>,
+  )}
+</article>
+
+<style>
+  article + article { margin-top: 2.5rem; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem var(--gap); }
+  h3 { font-size: 1.375rem; font-weight: 600; line-height: 1.35; }
+  .role { font-weight: 300; color: var(--graphite); }
+  .dates { margin-left: auto; white-space: nowrap; }
+  .note { margin-top: 0.25rem; font: 400 0.75rem / 1.7 var(--font-mono); color: var(--graphite); }
+  .text, .rows { margin-top: 0.75rem; }
+</style>
