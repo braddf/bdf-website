@@ -19,6 +19,11 @@ const layers = ['back', 'art', 'pan'] as const;
     {layers.map((layer) => <pre class={layer} data-layer={layer} aria-hidden="true" />)}
   </div>
   <p class="muted status" data-status></p>
+  <p class="muted sources">
+    Sources: <a href="https://bmrs.elexon.co.uk/">Elexon BMRS</a> ·{' '}
+    <a href="https://www.solar.sheffield.ac.uk/pvlive/">Sheffield Solar PV_Live</a> ·{' '}
+    <a href="https://carbonintensity.org.uk/">NESO Carbon Intensity</a>
+  </p>
 </div>
 
 <script>
@@ -54,5 +59,7 @@ const layers = ['back', 'art', 'pan'] as const;
     .is-live pre { font-size: 12px; }
   }
   /* Not uppercased: that would turn gCO₂/kWh into the wrong unit. */
-  .status { min-height: 1.6em; margin-top: 0.75rem; padding-inline: var(--gutter); text-align: right; font: 400 var(--text-label) / 1.6 var(--font-mono); }
+  .status, .sources { padding-inline: var(--gutter); text-align: right; font: 400 var(--text-label) / 1.6 var(--font-mono); }
+  .status { min-height: 1.6em; margin-top: 0.75rem; }
+  .sources { margin-bottom: 1rem; }
 </style>

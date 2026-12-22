@@ -36,7 +36,9 @@ describe('turbines', () => {
     expect(idleTurbines(wind(20_000, 1))).toBe(1);
     expect(idleTurbines(wind(20_000, 0))).toBe(0);
     expect(idleTurbines(wind(null, 500))).toBeNull();
-    expect(desktop({ wind: wind(7074, 1319) }).art).toContain('2/10 idle');
+    expect(desktop({ wind: wind(7074, 1319) }).art).toContain('20% idle');
+    expect(desktop({ wind: wind(20_000, 1) }).art).toContain('<10% idle');
+    expect(desktop({ wind: wind(9000, 1000) }).art).toContain('10% idle');
   });
 
   it('stays still without wind data and turns with it', () => {

@@ -43,6 +43,13 @@ export function idleTurbines(wind: GridData['wind'] | undefined): number | null 
   return Math.max(1, Math.round(share * STOP_ORDER.length));
 }
 
+/** The idle share to the nearest tenth, matching the turbines drawn. */
+function idleLabel(wind: GridData['wind'] | undefined, idle: number): string {
+  // One turbine is stopped for any curtailment at all, so do not call a sliver 10%.
+  const sliver = idle === 1 && wind!.curtailedMw! / (wind!.mw! + wind!.curtailedMw!) < 0.05;
+  return sliver ? '<10% idle' : `${idle * 10}% idle`;
+}
+
 export const gigawatts = (mw: number | null | undefined) =>
   mw == null ? '—' : `${(mw / 1000).toFixed(1)} GW`;
 
@@ -160,7 +167,7 @@ export function scene(cols: number, rows: number, frame: number, { wind, solar, 
     framed.forEach((text, j) => [...text].forEach((ch, i) => put(art, y + j, x + i, ch)));
     for (let row = y; row <= bottom; row++) for (let i = x; i < x + w + 2; i++) put(pan, row, i, ' ');
   };
-  const share = idle === null ? '' : ` · ${idle}/${STOP_ORDER.length} idle`;
+  const share = idle === null ? '' : ` · ${idleLabel(wind, idle)}`;
   label(mobile ? 1 : 124, mobile ? 37 : 27, [
     `WIND       ${gigawatts(wind?.mw)}`,
     `CURTAILED  ${gigawatts(wind?.curtailedMw)}${share}`,

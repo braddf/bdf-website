@@ -23,6 +23,34 @@ fails the build on anything it does not recognise.
 Vercel, connected to this repository. Pushing `main` deploys production; other
 branches get preview URLs.
 
+## Switching the domain over
+
+DNS for bradfulford.co.uk is already on Vercel, and both the old `website`
+project and this one (`bdf-website`) are in the `modest` team. The switch moves
+the domain between projects: no nameserver or record changes, so no TTL to lower
+and Google email is untouched.
+
+Before:
+
+- [ ] `public/brad-fulford-cv.pdf` is committed and downloads from the preview.
+- [ ] `main` is deployed and looks right on bdf-website-beta.vercel.app.
+- [ ] Do not delete the old project or its deployments. It is the rollback, and
+      it uses Node 12, so expect that it cannot be rebuilt.
+
+Switch:
+
+- [ ] In `website` → Settings → Domains, remove `bradfulford.co.uk` and `www`.
+- [ ] In `bdf-website` → Settings → Domains, add both, with `www` redirecting to
+      the bare domain.
+
+After:
+
+- [ ] Both addresses load over HTTPS, and `www` redirects.
+- [ ] `/`, `/cv`, `/contact`, `/api/grid` and the PDF all load.
+- [ ] Send a test email to the hello@ address.
+
+To roll back, move both domains back to `website`.
+
 ## Grid data
 
 The home page draws the GB grid from `/api/grid`.
@@ -54,7 +82,8 @@ Limits:
 - It misses embedded wind and any turndown arranged outside the Balancing Mechanism.
 - The unit list is a snapshot. Refresh it with `node scripts/update-wind-units.mjs`.
 
-Idle turbines on the drawing are curtailed ÷ (output + curtailed), in tenths.
+Idle turbines on the drawing are curtailed ÷ (output + curtailed), in tenths, and
+the label gives the same tenth as a percentage.
 
 ### Caching
 
