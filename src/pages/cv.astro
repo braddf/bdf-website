@@ -23,9 +23,10 @@ const plain = (html: string) => html.replace(/<[^>]+>/g, '');
     </div>
   </div>
 
-  <div class="grid part">
+  <section class="grid part">
+    <div class="heading"><SectionHeading number={0} title="Summary" /></div>
     <p class="body summary" set:html={cv.summary} />
-  </div>
+  </section>
 
   {cv.sections.map((section, i) => (
     <section class="grid part">
