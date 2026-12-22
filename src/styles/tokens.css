@@ -17,10 +17,11 @@
 
   --gap: 24px;
   --gutter: 20px;
+  --pad-y: 32px;
 }
 
 @media (min-width: 48rem) {
-  :root { --gutter: 48px; }
+  :root { --gutter: 48px; --pad-y: 48px; }
 }
 
 @media (prefers-color-scheme: dark) {

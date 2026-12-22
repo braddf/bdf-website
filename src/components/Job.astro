@@ -30,6 +30,11 @@ const { job } = Astro.props;
   h3 { font-size: 1.375rem; font-weight: 600; line-height: 1.35; }
   .role { font-weight: 300; color: var(--graphite); }
   .dates { margin-left: auto; white-space: nowrap; }
+  /* Wide screens keep the dates level with the first line; a long title wraps beside them. */
+  @media (min-width: 48rem) {
+    header { flex-wrap: nowrap; }
+    h3 { flex: 1; }
+  }
   .note { margin-top: 0.25rem; font: 400 0.75rem / 1.7 var(--font-mono); color: var(--graphite); }
   .text, .rows { margin-top: 0.75rem; }
 </style>

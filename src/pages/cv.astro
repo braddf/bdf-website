@@ -14,7 +14,6 @@ const plain = (html: string) => html.replace(/<[^>]+>/g, '');
 <Page title="CV" project={`${cv.name} — CV`} description={`CV of ${cv.name}, ${plain(cv.role)}.`} sheet="01" framed>
   <div class="grid top">
     <div class="who">
-      <p class="label muted">Sheet 01 · Curriculum vitae</p>
       <h1>{cv.name}</h1>
       <p class="role" set:html={cv.role} />
     </div>
@@ -46,14 +45,17 @@ const plain = (html: string) => html.replace(/<[^>]+>/g, '');
 </Page>
 
 <style>
-  .body > .rows li:last-child { border-bottom: 0; }
-  .top { padding-block: 2.5rem; row-gap: 1.5rem; align-items: end; }
-  .who h1 { margin-block: 0.5rem 0.75rem; }
+  .body > .rows li:first-child { padding-top: 0; border-top: 0; }
+  .body > .rows li:last-child { padding-bottom: 0; border-bottom: 0; }
+  .top { padding-block: var(--pad-y); row-gap: 1.5rem; }
+  .who { display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; }
+  /* Trim the half-leading so both columns start and end on the lettering itself. */
+  .who h1, .role, .contact ul, .download { text-box: trim-both cap alphabetic; }
   .role { font-size: 1.25rem; line-height: 1.45; }
-  .contact { font: 400 0.8125rem / 1.9 var(--font-mono); color: var(--graphite); }
+  .contact { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; font: 400 0.8125rem / 1.8 var(--font-mono); color: var(--graphite); }
   .contact ul { padding: 0; list-style: none; }
-  .download { margin-top: 0.5rem; color: var(--ink); font-weight: 500; }
-  .part { padding-block: 2.5rem; border-top: 1px solid var(--hair); }
+  .download { color: var(--ink); font-weight: 500; }
+  .part { padding-block: var(--pad-y); border-top: 1px solid var(--hair); }
 
   @media (min-width: 48rem) {
     .who { grid-column: 1 / 8; }
