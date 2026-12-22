@@ -14,7 +14,7 @@ Product-focused full-stack engineer with 10+ years building production software,
 
 Sep 2022 – Feb 2027 · Head of User Product from late 2023 · ML solar and wind forecasting for traders and grid operators
 
-- **Redesigned OCF’s forecast API into a versioned, multi-country product** (Python, FastAPI): country-first routes, rate limits and OAuth-enabled docs; GB and NL beta in May 2026, Germany later. Rebuilt the busiest endpoint as a pre-warmed cache over the new data platform (gRPC, Rust JSON serialiser), and cut multi-site responses from 63.7s to 5.9s with capped concurrent calls.
+- **Redesigned OCF’s forecast API into a versioned, multi-country product** (Python, FastAPI): country-first routes, rate limits and OAuth-enabled docs; released May 2026 (NL, then GB), Germany ready for early 2027. Rebuilt the busiest endpoint as a pre-warmed cache over the new data platform (gRPC, Rust JSON serialiser), and cut multi-site responses from 63.7s to 5.9s with capped concurrent calls.
 - **Contributed to OCF’s data platform overhaul** (Go), defining the internal data interfaces our services needed. Moved forecast pipelines to data-availability triggers in Airflow, with late-input alerting.
 - **Ran and iteratively improved production on AWS**: services on ECS via Elastic Beanstalk, forecast runs as Fargate tasks orchestrated by Airflow, RDS Postgres, Lambda, S3, IAM and CloudWatch. Traced a runaway bill to NAT gateway traffic (\~$1.2k/day) and instigated budget alarms.
 - **Owned identity, access and platform security**: subscription-driven Auth0 roles (trials, per-country access, intraday limits), HubSpot-synced company access, API hardening and a security audit.
