@@ -1,0 +1,32 @@
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 var(--text-body) / var(--leading) var(--font-sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; }
+a { color: inherit; text-underline-offset: 0.2em; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+h1 { font-weight: 300; font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); line-height: 1.1; letter-spacing: -0.01em; }
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking);
+  text-transform: uppercase;
+}
+.muted { color: var(--graphite); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  padding-inline: var(--gutter);
+}
+.grid > * { grid-column: 1 / -1; }
+.stack > * + * { margin-top: 1rem; }
+.page-head { padding-block: 4rem; }
+.skip { position: absolute; left: -100vw; }
+.skip:focus { left: var(--gutter); top: 0.5rem; background: var(--ground); }

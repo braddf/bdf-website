@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light dark;
+
+  --ground: #f3f1eb;
+  --ink: #1b1b1a;
+  --graphite: #55534e;
+  --hair: #bdb9af;
+  --fill: #e7e4dc;
+  --hatch: #7a776f;
+
+  --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --text-label: 0.75rem;
+  --text-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --leading: 1.6;
+  --tracking: 0.14em;
+
+  --gap: 24px;
+  --gutter: 20px;
+}
+
+@media (min-width: 48rem) {
+  :root { --gutter: 48px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #151514;
+    --ink: #ece9e2;
+    --graphite: #a8a59d;
+    --hair: #4a4844;
+    --fill: #24231f;
+    --hatch: #8c897f;
+  }
+}

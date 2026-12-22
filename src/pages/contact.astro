@@ -1,0 +1,62 @@
+---
+import LabelGrid from '../components/LabelGrid.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Page from '../layouts/Page.astro';
+import { SITE } from '../lib/site';
+
+const headline = 'Open to senior full-stack roles in energy, from February 2027.';
+
+const links = [
+  { href: `mailto:${SITE.email}`, text: SITE.email, mark: '→' },
+  { href: SITE.github, text: SITE.github.replace('https://', ''), mark: '→' },
+  { href: SITE.pdf, text: 'CV, A4 PDF', mark: '↓' },
+];
+
+const colophon = [
+  { label: 'Type', text: 'Hanken Grotesk and IBM Plex Mono, self-hosted, Latin subset' },
+  { label: 'Build', text: 'Astro, static output; scripts only where something moves' },
+  { label: 'Page weight', text: 'Under 100 kB a page, fonts included. No third-party scripts or trackers' },
+  { label: 'Hosting', text: 'Vercel' },
+  { label: 'Source', text: 'github.com/braddf/bdf-website' },
+];
+---
+<Page title="Contact" description={`${headline} Bristol, hybrid or remote.`} sheet="02">
+  <div class="grid page-head">
+    <div class="stack intro">
+      <p class="label muted">Contact</p>
+      <h1>{headline}</h1>
+      <p class="muted">Bristol, hybrid or remote.</p>
+    </div>
+    <ul class="links">
+      {links.map((l) => (
+        <li><a href={l.href}><span>{l.text}</span><span aria-hidden="true">{l.mark}</span></a></li>
+      ))}
+    </ul>
+  </div>
+
+  <section class="grid colophon">
+    <div class="heading"><SectionHeading number={1} title="How this site works" /></div>
+    <div class="body"><LabelGrid rows={colophon} /></div>
+  </section>
+</Page>
+
+<style>
+  .links {
+    align-self: end;
+    margin-top: 2rem;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--ink);
+    font: 400 0.875rem var(--font-mono);
+  }
+  li + li { border-top: 1px solid var(--hair); }
+  a { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem var(--gap); text-decoration: none; }
+  a:hover { background: var(--fill); }
+  .colophon { border-top: 1px solid var(--hair); padding-block: 3rem 4rem; }
+  @media (min-width: 48rem) {
+    .intro { grid-column: 1 / 8; }
+    .links { grid-column: 9 / -1; }
+    .heading { grid-column: 1 / 4; }
+    .body { grid-column: 4 / -1; }
+  }
+</style>

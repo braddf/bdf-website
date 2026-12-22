@@ -1,0 +1,28 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../lib/site';
+
+const line = 'Product-focused full-stack engineer, building the platforms behind the energy transition.';
+---
+<Page title={SITE.name} description={line} sheet="00">
+  <div class="grid page-head">
+    <div class="stack intro">
+      <p class="label muted">Fig. 00 · Bristol, UK</p>
+      <h1>{SITE.name}</h1>
+      <p class="line">{line}</p>
+      <ul class="label links">
+        <li><a href="/cv">CV</a></li>
+        <li><a href={`mailto:${SITE.email}`}>Email</a></li>
+        <li><a href={SITE.github}>GitHub</a></li>
+        <li><a href={SITE.pdf}>CV (PDF)</a></li>
+      </ul>
+    </div>
+  </div>
+  <!-- ASCII landscape hero goes here -->
+</Page>
+
+<style>
+  @media (min-width: 48rem) { .intro { grid-column: 1 / 9; } }
+  .line { font-size: 1.375rem; line-height: 1.45; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--gap); padding: 0; list-style: none; }
+</style>

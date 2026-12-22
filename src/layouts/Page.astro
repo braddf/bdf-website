@@ -1,0 +1,52 @@
+---
+import '@fontsource/hanken-grotesk/latin-300.css';
+import '@fontsource/hanken-grotesk/latin-400.css';
+import '@fontsource/hanken-grotesk/latin-400-italic.css';
+import '@fontsource/hanken-grotesk/latin-500.css';
+import '@fontsource/hanken-grotesk/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import TitleBlock from '../components/TitleBlock.astro';
+import { revision } from '../lib/rev';
+import { isDraft, SITE } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  sheet: string;
+  noindex?: boolean;
+}
+const { title, description, sheet, noindex = false } = Astro.props;
+const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const hidden = noindex || isDraft(Astro.url.pathname);
+const built = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Europe/London' });
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main"><slot /></main>
+    <TitleBlock cells={[
+      { key: 'Project', value: `${SITE.name} — ${title === SITE.name ? 'Home' : title}` },
+      { key: 'Sheet', value: sheet },
+      { key: 'Rev', value: revision() },
+      { key: 'Date', value: built },
+    ]} />
+  </body>
+</html>
