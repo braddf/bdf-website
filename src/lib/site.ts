@@ -2,6 +2,7 @@ export const SITE = {
   name: 'Brad Fulford',
   email: 'hello@bradfulford.co.uk',
   github: 'https://github.com/braddf',
+  repo: 'https://github.com/braddf/bdf-website',
   pdf: '/brad-fulford-cv.pdf',
 };
 

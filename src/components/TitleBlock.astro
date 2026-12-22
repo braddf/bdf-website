@@ -1,11 +1,11 @@
 ---
-interface Props { cells: { key: string; value: string }[]; }
+interface Props { cells: { key: string; value: string; href?: string }[]; }
 const { cells } = Astro.props;
 ---
 <footer>
   <dl>
     {cells.map((c) => (
-      <div><dt class="label">{c.key}</dt><dd>{c.value}</dd></div>
+      <div><dt class="label">{c.key}</dt><dd>{c.href ? <a href={c.href}>{c.value}</a> : c.value}</dd></div>
     ))}
   </dl>
 </footer>
