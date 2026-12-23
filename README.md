@@ -18,6 +18,11 @@ pnpm build    # type check, then build
 Export the Doc as Markdown, replace `src/content/cv.md` and rebuild. The parser
 fails the build on anything it does not recognise.
 
+## Social preview image
+
+`public/og.png` is drawn by `node scripts/og-image.mjs`, which needs Chrome
+(set `CHROME` if it is not in the usual macOS place). It carries no live figures.
+
 ## Deploys
 
 Vercel, connected to this repository. Pushing `main` deploys production; other

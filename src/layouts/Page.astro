@@ -27,6 +27,8 @@ const { title, description, sheet, noindex = false, framed = false } = Astro.pro
 const project = Astro.props.project ?? `${SITE.name} — ${title === SITE.name ? 'Home' : title}`;
 const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Drawn by scripts/og-image.mjs.
+const preview = new URL('/og.png', Astro.site);
 const hidden = noindex || isDraft(Astro.url.pathname);
 const rev = revision();
 const commit = rev === 'unreleased' ? undefined : `${SITE.repo}/commit/${rev}`;
@@ -47,6 +49,11 @@ const analytics = SITE.fathomId && process.env.VERCEL_ENV === 'production';
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Brad Fulford, full-stack engineer, above a text drawing of wind turbines and solar panels" />
+    <meta name="twitter:card" content="summary_large_image" />
     {analytics && <script is:inline src="https://cdn.usefathom.com/script.js" data-site={SITE.fathomId} defer />}
   </head>
   <body>

@@ -12,6 +12,8 @@ export interface SceneOptions {
   mobile: boolean;
   /** Light ink on a dark ground, so the panel shading runs the other way. */
   dark?: boolean;
+  /** False leaves out the framed figures, for a still picture. */
+  labels?: boolean;
 }
 
 export interface Scene {
@@ -65,7 +67,7 @@ export function ofCapacity(mw: number | null | undefined, capacityMw: number | n
   return percent > 0 && percent < 0.5 ? '<1%' : `${Math.round(percent)}%`;
 }
 
-export function scene(cols: number, rows: number, frame: number, { wind, solar, mobile, dark = false }: SceneOptions): Scene {
+export function scene(cols: number, rows: number, frame: number, { wind, solar, mobile, dark = false, labels = true }: SceneOptions): Scene {
   const k = cols / (mobile ? 64 : 180);
   const column = (x: number) => Math.round(x * k);
 
@@ -174,6 +176,7 @@ export function scene(cols: number, rows: number, frame: number, { wind, solar, 
 
   // Framed labels sitting on the hillside.
   const label = (atX: number, y: number, lines: string[]) => {
+    if (!labels) return;
     const w = Math.max(...lines.map((l) => l.length)) + 2;
     const x = Math.max(0, Math.min(column(atX), cols - w - 2));
     const bottom = y + lines.length + 1;
