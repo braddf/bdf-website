@@ -12,11 +12,15 @@ const links = [
   { href: SITE.pdf, text: 'CV, A4 PDF', mark: '↓' },
 ];
 
+const scripts = SITE.fathomId
+  ? 'One third-party script: <a href="https://usefathom.com/">Fathom</a>, for visit counts without cookies'
+  : 'No third-party scripts or trackers';
+
 const colophon = [
   { label: 'Type', html: 'Hanken Grotesk and IBM Plex Mono, self-hosted, Latin subset' },
   { label: 'Build', html: 'Astro, static output; scripts only where something moves' },
-  { label: 'Page weight', html: 'Under 100 kB a page, fonts included. No third-party scripts or trackers' },
-  { label: 'Grid data', html: 'Contains BMRS data © Elexon Limited copyright and database right 2026. Solar from <a href="https://www.solar.sheffield.ac.uk/pvlive/">Sheffield Solar PV_Live</a>, carbon intensity from <a href="https://carbonintensity.org.uk/">NESO</a>. Fetched at most every 30 minutes' },
+  { label: 'Page weight', html: `Under 100 kB a page, fonts included. ${scripts}` },
+  { label: 'Grid data', html: 'Contains BMRS data © Elexon Limited copyright and database right 2026. Solar from <a href="https://www.solar.sheffield.ac.uk/pvlive/">Sheffield Solar PV_Live</a>, carbon intensity from <a href="https://carbonintensity.org.uk/">NESO</a>. Updated each half hour' },
   { label: 'Hosting', html: 'Vercel' },
   { label: 'Source', html: 'github.com/braddf/bdf-website' },
 ];

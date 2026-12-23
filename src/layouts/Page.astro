@@ -31,6 +31,8 @@ const hidden = noindex || isDraft(Astro.url.pathname);
 const rev = revision();
 const commit = rev === 'unreleased' ? undefined : `${SITE.repo}/commit/${rev}`;
 const built = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Europe/London' });
+// Production only, so previews and local work are not counted.
+const analytics = SITE.fathomId && process.env.VERCEL_ENV === 'production';
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -45,6 +47,7 @@ const built = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'nu
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
+    {analytics && <script is:inline src="https://cdn.usefathom.com/script.js" data-site={SITE.fathomId} defer />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

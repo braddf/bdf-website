@@ -4,6 +4,8 @@ export const SITE = {
   github: 'https://github.com/braddf',
   repo: 'https://github.com/braddf/bdf-website',
   pdf: '/brad-fulford-cv.pdf',
+  /** Fathom Analytics site ID. It is public; leave empty to load no analytics. */
+  fathomId: 'PLRCIMME',
 };
 
 /** Nav links, in order. Draft routes stay out of the nav and sitemap and are noindex. */

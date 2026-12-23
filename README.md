@@ -51,6 +51,11 @@ After:
 
 To roll back, move both domains back to `website`.
 
+## Analytics
+
+[Fathom](https://usefathom.com/), which sets no cookies. Put the site ID in
+`fathomId` in `src/lib/site.ts`. It loads on production builds only.
+
 ## Grid data
 
 The home page draws the GB grid from `/api/grid`.
