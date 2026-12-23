@@ -12,14 +12,22 @@ describe.each([
 ])('%s scene', (_, cols, rows, mobile) => {
   const draw = (share: number) => scene(cols, rows, 0, { solar: solar(share), mobile });
 
-  it('lights none, half and all of the panels', () => {
+  it('lights none, half and all of the panels, all at 70% of capacity', () => {
     const { panels } = draw(0);
     expect(panels).toBeGreaterThan(5);
     expect(draw(0).lit).toBe(0);
-    expect(draw(0.5).lit).toBe(Math.round(panels / 2));
+    expect(draw(0.35).lit).toBeCloseTo(panels / 2, 0);
+    expect(draw(0.7).lit).toBe(panels);
     expect(draw(1).lit).toBe(panels);
-    expect(draw(0).pan).not.toContain('#');
-    expect(draw(1).pan).toContain('#');
+  });
+
+  it('clears the panels as solar rises, and fills them on a dark ground', () => {
+    const faces = (share: number, dark = false) =>
+      scene(cols, rows, 0, { solar: solar(share), mobile, dark }).pan.replace(/\s/g, '');
+    expect(faces(0)).toMatch(/^#+$/);
+    expect(faces(0.7)).toBe('');
+    expect(faces(0, true)).toBe('');
+    expect(faces(0.7, true)).toMatch(/^#+$/);
   });
 
   it('has the requested size and ends in two rows of ground', () => {

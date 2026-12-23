@@ -18,6 +18,13 @@ const layers = ['back', 'art', 'pan'] as const;
   <div class="sheet-art live" data-live>
     {layers.map((layer) => <pre class={layer} data-layer={layer} aria-hidden="true" />)}
   </div>
+  <div class="muted figure">
+    <p class="label">Fig. 01 · Wind and solar on the GB grid</p>
+    <p>
+      Turbines turn faster as wind generation rises, stopped ones represent wind told to turn down,
+      and panels become lighter with higher solar output.
+    </p>
+  </div>
   <div class="muted caption">
     <p>
       Sources: <a href="https://bmrs.elexon.co.uk/">Elexon BMRS</a> ·{' '}
@@ -61,6 +68,20 @@ const layers = ['back', 'art', 'pan'] as const;
     .is-live pre { font-size: 12px; }
   }
   /* Not uppercased: that would turn gCO₂/kWh into the wrong unit. */
+  .figure { margin-top: 1rem; padding-inline: var(--gutter); font-size: 0.9375rem; }
+  .figure p:last-child { max-width: 34rem; margin-top: 0.25rem; }
+  /* A dot marks live figures. It blinks with the turbines, so it stops when they do. */
+  .status[data-fresh]::before {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.6em;
+    border-radius: 50%;
+    background: var(--ink);
+    vertical-align: 0.1em;
+  }
+  .status[data-dim]::before { opacity: 0.2; }
   .caption {
     display: flex;
     flex-direction: column;

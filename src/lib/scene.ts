@@ -10,6 +10,8 @@ export interface SceneOptions {
   wind?: GridData['wind'];
   solar?: GridData['solar'];
   mobile: boolean;
+  /** Light ink on a dark ground, so the panel shading runs the other way. */
+  dark?: boolean;
 }
 
 export interface Scene {
@@ -25,6 +27,10 @@ export interface Scene {
 }
 
 const RAMP = ' .:-=+*#%@';
+/** Panel faces from darkest to lightest on a light ground. */
+const PANEL_SHADES = ['#', '+', '-', ' '];
+/** Solar's share of capacity that fully lights the field: GB rarely does better. */
+const SOLAR_FULL = 0.7;
 const BAYER = [
   [0, 8, 2, 10],
   [12, 4, 14, 6],
@@ -33,7 +39,6 @@ const BAYER = [
 ];
 /** Turbines stop in this order, so nothing jumps around as the numbers change. */
 const STOP_ORDER = [5, 1, 8, 3, 7, 0, 9, 2, 6, 4];
-const scatter = (i: number) => ((i * 2654435761) >>> 0) % 1009;
 
 /** Turbines standing still: curtailed as a share of what wind could have produced. */
 export function idleTurbines(wind: GridData['wind'] | undefined): number | null {
@@ -60,7 +65,7 @@ export function ofCapacity(mw: number | null | undefined, capacityMw: number | n
   return percent > 0 && percent < 0.5 ? '<1%' : `${Math.round(percent)}%`;
 }
 
-export function scene(cols: number, rows: number, frame: number, { wind, solar, mobile }: SceneOptions): Scene {
+export function scene(cols: number, rows: number, frame: number, { wind, solar, mobile, dark = false }: SceneOptions): Scene {
   const k = cols / (mobile ? 64 : 180);
   const column = (x: number) => Math.round(x * k);
 
@@ -117,17 +122,20 @@ export function scene(cols: number, rows: number, frame: number, { wind, solar, 
     }
   }
 
-  // Each panel is an equal share of capacity; they light in a fixed scattered order.
+  // Each panel is an equal share of full output. They brighten left to right,
+  // across all the rows together and a shade at a time, so the field is a meter.
   const output = solar?.mw != null && solar.capacityMw ? solar.mw / solar.capacityMw : 0;
-  const lit = Math.round(Math.min(1, Math.max(0, output)) * panels.length);
+  const top = PANEL_SHADES.length - 1;
+  const steps = Math.round(Math.min(1, Math.max(0, output / SOLAR_FULL)) * panels.length * top);
+  const lit = steps / top;
   panels
-    .map((panel, i) => ({ panel, key: scatter(i) }))
-    .sort((a, b) => a.key - b.key)
-    .slice(0, lit)
-    .forEach(({ panel: { x, y, w } }) => {
+    .toSorted((a, b) => a.x + a.w / 2 - (b.x + b.w / 2))
+    .forEach(({ x, y, w }, rank) => {
+      const brightness = Math.max(0, Math.min(top, steps - rank * top));
+      const shade = PANEL_SHADES[dark ? top - brightness : brightness]!;
       for (let i = 1; i < w; i++) {
         put(art, y, x + i, ' ');
-        put(pan, y, x + i, '#');
+        put(pan, y, x + i, shade);
       }
     });
 

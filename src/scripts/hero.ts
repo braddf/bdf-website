@@ -9,8 +9,10 @@ const layers = (['back', 'art', 'pan'] as const).map((name) => ({
   name,
   el: hero.querySelector<HTMLElement>(`[data-live] [data-layer="${name}"]`)!,
 }));
+const status = hero.querySelector<HTMLElement>('[data-status]')!;
 const mobile = matchMedia('(max-width: 47.99rem)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const darkScheme = matchMedia('(prefers-color-scheme: dark)');
 
 let data: GridData | undefined;
 let frame = 0;
@@ -20,8 +22,10 @@ let onScreen = false;
 function draw() {
   const narrow = mobile.matches;
   const cols = Math.floor(hero.clientWidth / (narrow ? 6 : 7.2));
-  const drawing = scene(cols, narrow ? 46 : 34, frame, { wind: data?.wind, solar: data?.solar, mobile: narrow });
+  const drawing = scene(cols, narrow ? 46 : 34, frame, { wind: data?.wind, solar: data?.solar, mobile: narrow, dark: darkScheme.matches });
   for (const { name, el } of layers) el.textContent = drawing[name];
+  // About a second on, a second off. Frame 0, the still picture, is lit.
+  status.toggleAttribute('data-dim', frame % 22 >= 11);
 }
 
 /** Runs the animation only when there is something to see move. */
@@ -51,9 +55,11 @@ function describe({ asOf, wind, solar, carbon }: GridData) {
   hero.querySelector('[data-summary]')!.textContent =
     `GB grid, ${period.replace('–', ' to ')}: wind ${say(wind.mw, wind.capacityMw)}, curtailed ${say(wind.curtailedMw)}; ` +
     `solar ${say(solar.mw, solar.capacityMw)}. Solar figures can lag by half an hour.`;
-  hero.querySelector('[data-status]')!.textContent = [
+  const live = isLive(asOf, Date.now());
+  status.toggleAttribute('data-fresh', live);
+  status.textContent = [
     // An older copy gets its date instead, so it cannot pass for current.
-    ...(isLive(asOf, Date.now()) ? ['Live GB grid', period] : ['GB grid', dayLabel(asOf), period]),
+    ...(live ? ['Live GB grid', period] : ['GB grid', dayLabel(asOf), period]),
     carbon.gPerKwh == null ? '' : `${carbon.gPerKwh} gCO₂/kWh`,
   ]
     .filter(Boolean)
@@ -75,6 +81,7 @@ new IntersectionObserver(([entry]) => {
 }).observe(hero);
 
 document.addEventListener('visibilitychange', update);
+darkScheme.addEventListener('change', draw);
 reducedMotion.addEventListener('change', () => {
   if (reducedMotion.matches) frame = 0;
   update();

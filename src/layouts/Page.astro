@@ -53,6 +53,7 @@ const built = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'nu
     <main id="main"><slot /></main>
     <TitleBlock cells={[
       { key: 'Project', value: project },
+      { key: 'Location', value: 'Bristol, UK' },
       { key: 'Sheet', value: sheet },
       { key: 'Rev', value: rev, href: commit },
       { key: 'Date', value: built },
