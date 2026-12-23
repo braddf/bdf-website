@@ -17,12 +17,19 @@ const ROUTES: [string, string][] = [
   ['pvlive', 'pvlive'],
   ['carbonintensity', 'carbon-intensity'],
 ];
+/** The 24-hour requests share a host with the latest ones but not a shape. */
+const DAY: [RegExp, string][] = [
+  [/FUELINST.*From=2026-12-21/, 'elexon-fuelinst-day'],
+  [/pvlive.*start=/, 'pvlive-day'],
+  [/intensity\/2026/, 'carbon-intensity-day'],
+];
 
 const fakeFetch = (...down: string[]) =>
   (async (input: string | URL | Request) => {
     const url = String(input);
     const [key, name] = ROUTES.find(([k]) => url.includes(k))!;
-    return down.includes(key) ? new Response('down', { status: 502 }) : new Response(fixture(name));
+    const file = DAY.find(([pattern]) => pattern.test(url))?.[1] ?? name;
+    return down.includes(key) ? new Response('down', { status: 502 }) : new Response(fixture(file));
   }) as typeof fetch;
 
 beforeEach(() => {
@@ -46,6 +53,14 @@ describe('/api/grid', () => {
       carbon: { gPerKwh: 193 },
       stale: false,
     });
+    const { day } = await (await gridResponse(fakeFetch(), NOW)).json();
+    expect(day.wind).toHaveLength(48);
+    expect(day.wind.at(-1)).toBe(7074);
+    expect(day.solar.filter((v: number | null) => v != null).length).toBeGreaterThan(40);
+    expect(day.carbon).toHaveLength(48);
+    expect(day.carbon.at(-1)).toBe(195);
+    // The recording starts part way through the day, which leaves a gap.
+    expect(day.carbon[0]).toBeNull();
   });
 
   it('nulls only what failed and caches for five minutes', async () => {

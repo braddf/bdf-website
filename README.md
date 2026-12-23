@@ -62,6 +62,9 @@ The home page draws the GB grid from `/api/grid`.
 | Solar output and capacity | [Sheffield Solar PV_Live](https://www.solar.sheffield.ac.uk/pvlive/) |
 | Carbon intensity | [NESO Carbon Intensity API](https://carbonintensity.org.uk/) |
 
+The same three also supply the last 24 hours: wind and solar by the half hour,
+and carbon intensity.
+
 None needs a key. Contains BMRS data © Elexon Limited copyright and database right 2026.
 
 Figures are for the last completed half hour. PV_Live publishes later, so solar

@@ -20,20 +20,20 @@ const layers = ['back', 'art', 'pan'] as const;
   </div>
   <div class="muted notes">
     <div class="figure">
-      <p class="label">Fig. 01 · Wind and solar on the GB grid</p>
+      <p class="status" data-status>Fig. 01 · Wind and solar on the GB grid</p>
       <p>
         Turbines turn faster as wind generation rises, stopped ones represent wind told to turn down,
         and panels become lighter with higher solar output.
       </p>
     </div>
     <div class="caption">
-      <p>
-        Sources: <a href="https://bmrs.elexon.co.uk/">Elexon BMRS</a> ·{' '}
-        <a href="https://www.solar.sheffield.ac.uk/pvlive/">Sheffield Solar PV_Live</a> ·{' '}
-        <a href="https://carbonintensity.org.uk/">NESO Carbon Intensity</a>
-      </p>
-      <p class="status" data-status></p>
+      <pre class="day" data-day aria-hidden="true"></pre>
     </div>
+    <p class="sources">
+      Sources: <a href="https://bmrs.elexon.co.uk/">Elexon BMRS</a> ·{' '}
+      <a href="https://www.solar.sheffield.ac.uk/pvlive/">Sheffield Solar PV_Live</a> ·{' '}
+      <a href="https://carbonintensity.org.uk/">NESO Carbon Intensity</a>
+    </p>
   </div>
 </div>
 
@@ -42,9 +42,13 @@ const layers = ['back', 'art', 'pan'] as const;
 </script>
 
 <style>
+  /* The height is held before data arrives, so nothing shifts. */
+  .day { min-height: calc(4 * 1.6em + 3 * 0.75em); margin: 0; overflow: hidden; font: inherit; }
+  .day :global(span) { display: block; }
+  .day :global(span + span) { margin-top: 0.75em; }
   .hero { container-type: inline-size; overflow: hidden; margin-top: 2rem; }
   .sheet-art { display: grid; height: calc(46 * 11px); }
-  pre {
+  .sheet-art pre {
     grid-area: 1 / 1;
     margin: 0;
     overflow: hidden;
@@ -59,19 +63,20 @@ const layers = ['back', 'art', 'pan'] as const;
   .pan { color: var(--ink); }
   .wide, .live, .is-live [data-build] { display: none; }
   .is-live .live { display: grid; }
-  .is-live pre { font-size: 10px; }
+  .is-live .sheet-art pre { font-size: 10px; }
   @media (min-width: 48rem) {
     .hero { margin-top: 0; }
     .sheet-art { height: calc(34 * 13px); }
     .wide { display: grid; }
     .narrow { display: none; }
     /* Without JavaScript the 180-column drawing shrinks to fit. */
-    pre { font-size: min(12px, 100cqw / 108); line-height: 13px; }
-    .is-live pre { font-size: 12px; }
+    .sheet-art pre { font-size: min(12px, 100cqw / 108); line-height: 13px; }
+    .is-live .sheet-art pre { font-size: 12px; }
   }
-  /* Not uppercased: that would turn gCO₂/kWh into the wrong unit. */
-  .notes { margin-block: 0.75rem 1rem; padding-inline: var(--gutter); }
+  .notes { margin-block: 1rem; padding-inline: var(--gutter); }
   .figure { font-size: 0.9375rem; }
+  /* Not uppercased: that would turn gCO₂/kWh into the wrong unit. */
+  .status { font: 400 var(--text-label) / 1.6 var(--font-mono); }
   .figure p:last-child { max-width: 34rem; margin-top: 0.25rem; }
   /* A dot marks live figures. It blinks with the turbines, so it stops when they do. */
   .status[data-fresh]::before {
@@ -85,19 +90,13 @@ const layers = ['back', 'art', 'pan'] as const;
     vertical-align: 0.1em;
   }
   .status[data-dim]::before { opacity: 0.2; }
-  .caption {
-    display: flex;
-    flex-direction: column;
-    margin-top: 0.75rem;
-    font: 400 var(--text-label) / 1.6 var(--font-mono);
-  }
-  /* The height is held before data arrives, so nothing shifts. */
-  .status { order: -1; min-height: 1.6em; }
-  /* Side by side: figures and sources on the left, the description on the right. */
-  @media (min-width: 48rem) {
-    .notes { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: flex-end; gap: var(--gap); }
-    .figure { text-align: right; }
+  .caption, .sources { margin-top: 0.75rem; font: 400 var(--text-label) / 1.6 var(--font-mono); }
+  /* Side by side, with the two first lines level. */
+  @media (min-width: 64rem) {
+    .notes { display: grid; grid-template: auto 1fr / max-content minmax(0, 1fr); column-gap: var(--gap); }
+    .caption { grid-area: 1 / 1 / 3; margin-top: 0; }
+    .figure { grid-area: 1 / 2; text-align: right; }
     .figure p:last-child { margin-left: auto; }
-    .caption { margin-top: 0; }
+    .sources { grid-area: 2 / 2; text-align: right; }
   }
 </style>

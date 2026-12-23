@@ -1,6 +1,6 @@
 import { SOURCES, WIND_CAPACITY_MW } from './config';
 import { lastPeriod } from './period';
-import { carbonIntensity, solarOutput, windCurtailment, windOutput } from './sources';
+import { carbonDay, carbonIntensity, solarDay, solarOutput, windCurtailment, windDay, windOutput } from './sources';
 import type { GridData } from './types';
 
 const STALE = 'stale-while-revalidate=86400, stale-if-error=86400';
@@ -16,16 +16,19 @@ export async function gridResponse(fetcher: typeof fetch = fetch, now = new Date
     }
   };
 
-  const [wind, curtailed, solar, carbon] = await Promise.all([
+  const [wind, curtailed, solar, carbon, windHistory, solarHistory, carbonHistory] = await Promise.all([
     attempt('wind output', windOutput(fetcher, period)),
     attempt('curtailment', windCurtailment(fetcher, period)),
     attempt('solar', solarOutput(fetcher, now)),
     attempt('carbon', carbonIntensity(fetcher, now)),
+    attempt('wind history', windDay(fetcher, period)),
+    attempt('solar history', solarDay(fetcher, period)),
+    attempt('carbon history', carbonDay(fetcher, period)),
   ]);
-  const results = [wind, curtailed, solar, carbon];
+  const current = [wind, curtailed, solar, carbon];
 
   // A 503 is never cached, so the CDN goes on serving its last good copy.
-  if (results.every((r) => r === null)) {
+  if (current.every((r) => r === null)) {
     return Response.json({ error: 'No source available' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 
@@ -41,8 +44,9 @@ export async function gridResponse(fetcher: typeof fetch = fetch, now = new Date
     wind: { mw: round(wind), capacityMw: WIND_CAPACITY_MW, curtailedMw: round(curtailed?.mw) },
     solar: { mw: round(solar?.mw), capacityMw: round(solar?.capacityMw) },
     carbon: { gPerKwh: round(carbon) },
+    day: { wind: windHistory, solar: solarHistory, carbon: carbonHistory },
     sources: SOURCES,
-    stale: results.some((r) => r === null),
+    stale: [...current, windHistory, solarHistory, carbonHistory].some((r) => r === null),
   };
 
   return Response.json(body, {

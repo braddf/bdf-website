@@ -1,9 +1,9 @@
-/* Box-drawing characters for the hero labels, which the Latin subset lacks. */
+/* Box and block characters for the hero labels and sparklines, which the Latin subset lacks. */
 @font-face {
   font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-symbols2-400-normal.woff2') format('woff2');
-  unicode-range: U+2500-257F;
+  unicode-range: U+2500-259F;
 }

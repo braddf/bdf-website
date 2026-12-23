@@ -5,6 +5,7 @@ import windUnits from './wind-units.json';
 type Fetch = typeof fetch;
 type Period = { start: Date; date: string; settlementPeriod: number };
 
+const DAY_HALF_HOURS = 48;
 const WIND_UNITS: ReadonlySet<string> = new Set(windUnits);
 /** Solar and carbon figures older than this count as a failed source. */
 const MAX_AGE_MS = 3 * 60 * 60 * 1000;
@@ -62,4 +63,53 @@ export async function carbonIntensity(fetcher: Fetch, now: Date) {
   const { data } = await getJson(fetcher, ENDPOINTS.carbon);
   recent(data[0]?.to, now);
   return finite(data[0].intensity.actual ?? data[0].intensity.forecast, 'carbon intensity');
+}
+
+/** The 24 hours that end when the period does. */
+function dayOf({ start }: Period) {
+  const to = start.getTime() + HALF_HOUR_MS;
+  return { from: to - DAY_HALF_HOURS * HALF_HOUR_MS, to };
+}
+
+const iso = (time: number) => new Date(time).toISOString().replace(/:\d\d\.\d+Z$/, 'Z');
+
+/** Mean of the readings in each half hour of the day, null where there are none. */
+function halfHours(readings: [start: number, value: number][], from: number) {
+  const slots = Array.from({ length: DAY_HALF_HOURS }, (): number[] => []);
+  for (const [start, value] of readings) slots[Math.floor((start - from) / HALF_HOUR_MS)]?.push(value);
+  if (slots.every((s) => !s.length)) throw new Error('No readings for the day');
+  return slots.map((s) => (s.length ? Math.round(s.reduce((a, b) => a + b, 0) / s.length) : null));
+}
+
+export async function windDay(fetcher: Fetch, period: Period) {
+  const { from, to } = dayOf(period);
+  const { data } = await getJson(
+    fetcher,
+    `${ENDPOINTS.fuelinst}?publishDateTimeFrom=${iso(from)}&publishDateTimeTo=${iso(to + 10 * 60_000)}&fuelType=WIND`,
+  );
+  return halfHours(
+    data.filter((r: any) => r.fuelType === 'WIND').map((r: any) => [Date.parse(r.startTime), finite(r.generation, 'wind generation')]),
+    from,
+  );
+}
+
+export async function solarDay(fetcher: Fetch, period: Period) {
+  const { from, to } = dayOf(period);
+  // PV_Live stamps each half hour with the time it ends.
+  const { meta, data } = await getJson(fetcher, `${ENDPOINTS.pvLive}&start=${iso(from + HALF_HOUR_MS)}&end=${iso(to)}`);
+  const time = meta.indexOf('datetime_gmt');
+  const mw = meta.indexOf('generation_mw');
+  return halfHours(
+    data.filter((r: any[]) => r[mw] != null).map((r: any[]) => [Date.parse(r[time]) - HALF_HOUR_MS, finite(r[mw], 'solar generation')]),
+    from,
+  );
+}
+
+export async function carbonDay(fetcher: Fetch, period: Period) {
+  const { from, to } = dayOf(period);
+  const { data } = await getJson(fetcher, `${ENDPOINTS.carbon}/${iso(from + 60_000)}/${iso(to)}`);
+  return halfHours(
+    data.map((r: any) => [Date.parse(r.from), finite(r.intensity.actual ?? r.intensity.forecast, 'carbon intensity')]),
+    from,
+  );
 }

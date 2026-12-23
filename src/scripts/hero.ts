@@ -1,3 +1,4 @@
+import { dayCharts } from '../lib/day';
 import { isLive, periodLabel } from '../lib/grid/period';
 import type { GridData } from '../lib/grid/types';
 import { gigawatts, ofCapacity, scene } from '../lib/scene';
@@ -13,6 +14,7 @@ const status = hero.querySelector<HTMLElement>('[data-status]')!;
 const mobile = matchMedia('(max-width: 47.99rem)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const darkScheme = matchMedia('(prefers-color-scheme: dark)');
+const roomy = matchMedia('(min-width: 75rem)');
 
 let data: GridData | undefined;
 let frame = 0;
@@ -45,6 +47,34 @@ function update() {
 const dayLabel = (asOf: string) =>
   new Date(asOf).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
 
+/** Hourly bars, doubled where there is room, or two-hourly on narrow screens. */
+function drawDay() {
+  if (!data?.day) return;
+  const end = new Date(Date.parse(data.asOf) + 30 * 60_000);
+  const heading = isLive(data.asOf, Date.now())
+    ? 'LAST 24 HOURS'
+    : `24 HOURS TO ${dayLabel(end.toISOString()).toUpperCase()}`;
+  const size = { halfHoursPerBar: mobile.matches ? 4 : 2, width: roomy.matches ? 2 : 1 };
+  hero.querySelector('[data-day]')!.replaceChildren(
+    ...[heading, ...dayCharts(data.day, size)].map((text) =>
+      Object.assign(document.createElement('span'), { textContent: text }),
+    ),
+  );
+}
+
+/** The charts, in words, for screen readers. */
+function describeDay(day: GridData['day'] | undefined) {
+  const parts = (['wind', 'solar'] as const).flatMap((name) => {
+    const values = day?.[name]?.filter((v): v is number => v != null);
+    if (!values?.length) return [];
+    const average = values.reduce((a, b) => a + b, 0) / values.length;
+    return [`${name} averaged ${gigawatts(average)} and peaked at ${gigawatts(Math.max(...values))}`];
+  });
+  const carbon = day?.carbon?.filter((v): v is number => v != null);
+  if (carbon?.length) parts.push(`carbon intensity ranged from ${Math.min(...carbon)} to ${Math.max(...carbon)} gCO₂/kWh`);
+  return parts.length ? ` Over 24 hours, ${parts.join('; ')}.` : '';
+}
+
 function describe({ asOf, wind, solar, carbon }: GridData) {
   const period = periodLabel(asOf);
   const say = (mw: number | null, capacityMw?: number | null) => {
@@ -54,13 +84,14 @@ function describe({ asOf, wind, solar, carbon }: GridData) {
   };
   hero.querySelector('[data-summary]')!.textContent =
     `GB grid, ${period.replace('–', ' to ')}: wind ${say(wind.mw, wind.capacityMw)}, curtailed ${say(wind.curtailedMw)}; ` +
-    `solar ${say(solar.mw, solar.capacityMw)}. Solar figures can lag by half an hour.`;
+    `solar ${say(solar.mw, solar.capacityMw)}. Solar figures can lag by half an hour.` + describeDay(data!.day);
   const live = isLive(asOf, Date.now());
   status.toggleAttribute('data-fresh', live);
   status.textContent = [
+    'Fig. 01',
     // An older copy gets its date instead, so it cannot pass for current.
     ...(live ? ['Live GB grid', period] : ['GB grid', dayLabel(asOf), period]),
-    carbon.gPerKwh == null ? '' : `${carbon.gPerKwh} gCO₂/kWh`,
+    carbon.gPerKwh == null ? '' : `${carbon.gPerKwh}\u00a0gCO₂/kWh`,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -82,6 +113,7 @@ new IntersectionObserver(([entry]) => {
 
 document.addEventListener('visibilitychange', update);
 darkScheme.addEventListener('change', draw);
+for (const query of [mobile, roomy]) query.addEventListener('change', drawDay);
 reducedMotion.addEventListener('change', () => {
   if (reducedMotion.matches) frame = 0;
   update();
@@ -93,6 +125,7 @@ fetch('/api/grid')
   .then((body) => {
     data = body;
     describe(body);
+    drawDay();
     draw();
     update();
   })
