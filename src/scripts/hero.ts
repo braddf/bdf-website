@@ -1,9 +1,12 @@
 import { dayCharts } from '../lib/day';
-import { isLive, periodLabel } from '../lib/grid/period';
+import { isDue, isLive, periodLabel } from '../lib/grid/period';
 import type { GridData } from '../lib/grid/types';
 import { gigawatts, ofCapacity, scene } from '../lib/scene';
 
 const FRAME_MS = 90;
+const CHECK_MS = 5 * 60 * 1000;
+/** The CDN may answer with an old copy while it fetches a new one. */
+const RETRY_MS = 15 * 1000;
 
 const hero = document.querySelector<HTMLElement>('[data-hero]')!;
 const layers = (['back', 'art', 'pan'] as const).map((name) => ({
@@ -120,14 +123,48 @@ reducedMotion.addEventListener('change', () => {
   draw();
 });
 
-fetch('/api/grid')
-  .then((res) => (res.ok ? (res.json() as Promise<GridData>) : Promise.reject(res.status)))
-  .then((body) => {
-    data = body;
-    describe(body);
-    drawDay();
-    draw();
-    update();
-  })
-  // The empty drawing is the error state.
-  .catch(() => {});
+function show() {
+  if (!data) return;
+  describe(data);
+  drawDay();
+  draw();
+  update();
+}
+
+const outOfDate = () => !data || data.stale || isDue(data.asOf, Date.now());
+
+async function load() {
+  try {
+    // Revalidate, or the browser would hand back the copy it already has.
+    const res = await fetch('/api/grid', { cache: 'no-cache' });
+    if (res.ok) data = (await res.json()) as GridData;
+  } catch {
+    // Keep what is drawn: the empty drawing is the error state.
+  }
+  show();
+}
+
+let checking: number | undefined;
+let retry: number | undefined;
+
+/** Fetches only when a newer reading should exist, with one quick retry. */
+async function refresh() {
+  clearTimeout(retry);
+  // Redraw first, so an old reading stops calling itself live.
+  show();
+  if (!outOfDate()) return;
+  await load();
+  if (data && isDue(data.asOf, Date.now())) retry = window.setTimeout(load, RETRY_MS);
+}
+
+/** Checks while the tab can be seen, and as soon as it comes back. */
+function watch() {
+  clearInterval(checking);
+  clearTimeout(retry);
+  if (document.hidden) return;
+  checking = window.setInterval(refresh, CHECK_MS);
+  refresh();
+}
+
+document.addEventListener('visibilitychange', watch);
+watch();

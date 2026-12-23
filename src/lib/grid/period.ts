@@ -36,6 +36,20 @@ export function isLive(asOf: string, now: number): boolean {
   return now - Date.parse(asOf) < 4 * HALF_HOUR_MS;
 }
 
+/** Sources take a few minutes to publish a half hour after it ends. */
+const PUBLISH_DELAY_MS = 5 * 60 * 1000;
+
+/** Seconds until the next half hour's figures should be out. */
+export function secondsToNextReading(now: number): number {
+  const next = (Math.floor((now - PUBLISH_DELAY_MS) / HALF_HOUR_MS) + 1) * HALF_HOUR_MS + PUBLISH_DELAY_MS;
+  return Math.ceil((next - now) / 1000);
+}
+
+/** Whether a later half hour than the one starting at `asOf` should be out. */
+export function isDue(asOf: string, now: number): boolean {
+  return now >= Date.parse(asOf) + 2 * HALF_HOUR_MS + PUBLISH_DELAY_MS;
+}
+
 /** "15:00–15:30" in UK time. */
 export function periodLabel(asOf: string): string {
   const start = Date.parse(asOf);

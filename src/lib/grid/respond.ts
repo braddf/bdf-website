@@ -1,5 +1,5 @@
 import { SOURCES, WIND_CAPACITY_MW } from './config';
-import { lastPeriod } from './period';
+import { lastPeriod, secondsToNextReading } from './period';
 import { carbonDay, carbonIntensity, solarDay, solarOutput, windCurtailment, windDay, windOutput } from './sources';
 import type { GridData } from './types';
 
@@ -51,7 +51,8 @@ export async function gridResponse(fetcher: typeof fetch = fetch, now = new Date
 
   return Response.json(body, {
     headers: {
-      'Vercel-CDN-Cache-Control': `s-maxage=${body.stale ? 300 : 1800}, ${STALE}`,
+      // Fresh until the next half hour is due, or sooner to retry a failed source.
+      'Vercel-CDN-Cache-Control': `s-maxage=${Math.min(secondsToNextReading(now.getTime()), body.stale ? 300 : 1800)}, ${STALE}`,
       'Cache-Control': 'public, max-age=300',
     },
   });

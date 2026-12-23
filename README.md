@@ -95,9 +95,12 @@ runs only while people are visiting.
 
 | Result | CDN |
 |---|---|
-| All sources answer | fresh for 30 minutes |
-| Some fail (`null` fields, `stale: true`) | fresh for 5 minutes |
+| All sources answer | fresh until 5 minutes after the next half hour |
+| Some fail (`null` fields, `stale: true`) | fresh for 5 minutes at most |
 | All fail | 503, not cached |
+
+While its tab is visible the page checks every 5 minutes, and only asks for new
+figures when a later half hour should be out.
 
 A stale copy can be served for a day while revalidating or if the function
 errors. Browsers keep a response for 5 minutes.

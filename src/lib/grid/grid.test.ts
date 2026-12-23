@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { curtailment, type Segment } from './curtailment';
-import { isLive, lastPeriod, periodLabel } from './period';
+import { isDue, isLive, lastPeriod, periodLabel, secondsToNextReading } from './period';
 import { gridResponse } from './respond';
 
 const fixture = (name: string) =>
@@ -38,11 +38,11 @@ beforeEach(() => {
 });
 
 describe('/api/grid', () => {
-  it('reads every recorded source and caches for half an hour', async () => {
+  it('reads every recorded source and caches until the next half hour is due', async () => {
     const res = await gridResponse(fakeFetch(), NOW);
     expect(res.status).toBe(200);
     expect(res.headers.get('Vercel-CDN-Cache-Control')).toBe(
-      's-maxage=1800, stale-while-revalidate=86400, stale-if-error=86400',
+      's-maxage=180, stale-while-revalidate=86400, stale-if-error=86400',
     );
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=300');
     expect(await res.json()).toMatchObject({
@@ -63,8 +63,8 @@ describe('/api/grid', () => {
     expect(day.carbon[0]).toBeNull();
   });
 
-  it('nulls only what failed and caches for five minutes', async () => {
-    const res = await gridResponse(fakeFetch('pvlive'), NOW);
+  it('nulls only what failed and caches for five minutes at most', async () => {
+    const res = await gridResponse(fakeFetch('pvlive'), new Date('2026-12-22T16:10:00Z'));
     expect(res.status).toBe(200);
     expect(res.headers.get('Vercel-CDN-Cache-Control')).toBe(
       's-maxage=300, stale-while-revalidate=86400, stale-if-error=86400',
@@ -156,5 +156,20 @@ describe('isLive', () => {
     const asOf = '2026-12-22T15:30:00Z';
     expect(isLive(asOf, Date.parse('2026-12-22T17:00:00Z'))).toBe(true);
     expect(isLive(asOf, Date.parse('2026-12-22T17:30:00Z'))).toBe(false);
+  });
+});
+
+describe('refreshing', () => {
+  const at = (time: string) => Date.parse(`2026-12-22T${time}Z`);
+
+  it('expires five minutes after each half hour', () => {
+    expect(secondsToNextReading(at('16:02:00'))).toBe(180);
+    expect(secondsToNextReading(at('16:05:00'))).toBe(1800);
+    expect(secondsToNextReading(at('16:34:00'))).toBe(60);
+  });
+
+  it('asks again only once a later half hour should be out', () => {
+    expect(isDue('2026-12-22T15:30:00Z', at('16:34:00'))).toBe(false);
+    expect(isDue('2026-12-22T15:30:00Z', at('16:35:00'))).toBe(true);
   });
 });
