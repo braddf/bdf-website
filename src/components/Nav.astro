@@ -5,7 +5,7 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const links = ROUTES.filter((r) => !r.draft && r.label);
 ---
 <header>
-  <nav class="label" aria-label="Main">
+  <nav aria-label="Main">
     <a href="/" aria-current={current === '/' ? 'page' : undefined}>{SITE.name}</a>
     <ul>
       {links.map((r) => (
@@ -24,7 +24,9 @@ const links = ROUTES.filter((r) => !r.draft && r.label);
     gap: 0.5rem var(--gap);
     padding-block: 1.5rem 1rem;
     border-bottom: 1px solid var(--hair);
-    font-size: 0.8125rem;
+    font-size: 1.125rem;
+    font-weight: 300;
+    letter-spacing: -0.01em;
   }
   ul { display: flex; gap: var(--gap); padding: 0; list-style: none; }
   a { text-decoration: none; }
